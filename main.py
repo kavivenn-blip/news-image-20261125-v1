@@ -26,11 +26,14 @@ LINE = (180, 175, 160)
 GREEN = (30, 122, 52)
 AMBER = (180, 83, 9)
 
-FONT_DIR = "/usr/share/fonts/truetype"
-SERIF_B = os.path.join(FONT_DIR, "dejavu", "DejaVuSerif-Bold.ttf")
-SANS_B = os.path.join(FONT_DIR, "dejavu", "DejaVuSans-Bold.ttf")
-SANS = os.path.join(FONT_DIR, "dejavu", "DejaVuSans.ttf")
-SANS_O = os.path.join(FONT_DIR, "dejavu", "DejaVuSans-Oblique.ttf")
+# Fonts are bundled in the repo (fonts/), so the program never depends on
+# system font paths. DejaVu license: fonts/LICENSE-DejaVu.txt.
+# NOTE (PUTARAN 1): DejaVuSans-Oblique.ttf does not exist on this system and
+# was never used by the code, so only the 3 TTFs actually used are bundled.
+FONT_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fonts")
+SERIF_B = os.path.join(FONT_DIR, "DejaVuSerif-Bold.ttf")
+SANS_B = os.path.join(FONT_DIR, "DejaVuSans-Bold.ttf")
+SANS = os.path.join(FONT_DIR, "DejaVuSans.ttf")
 
 
 def font(path, size):
@@ -52,36 +55,36 @@ REGION_COUNT = [("N. AMERICA", 12), ("EUROPE", 7), ("M. EAST", 5), ("AFRICA", 4)
                 ("S. AMERICA", 3), ("ASIA", 3), ("S. ASIA", 1), ("OCEANIA", 1)]
 
 # (num, title, dek, region, field, status, source)
+# PUTARAN 1 (B2): dek #3 dipersingkat jadi satu baris supaya tidak tertutup
+# chip REPORTED; dek #1/#2 dipersingkat supaya muat 2 baris pada 12 px.
 LEADS = [
     (1, "GULF ON EDGE",
-     "Houthi strike damages the Ras Tanura refinery; Iran claims two US drones "
-     "downed over Hormuz.",
+     "Houthi strike hits Ras Tanura refinery; Iran claims 2 drones downed.",
      "M. EAST", "CONFLICT", "REPORTED", "NBC · REUTERS"),
     (2, "TARIFF SHOCK",
-     "Washington proposes 20-40% tariffs on 14 trading partners; China hit hardest.",
+     "20-40% tariffs proposed on 14 partners.",
      "N. AMERICA", "BUSINESS", "REPORTED", "REUTERS"),
-    (3, "FIRST FOREIGNER IN TIANGONG",
-     "Pakistan's Zeeshan Ali reaches China's Tiangong station.",
+    (3, "FIRST IN TIANGONG",
+     "Pakistan's Zeeshan Ali reaches Tiangong.",
      "ASIA", "SPACE", "REPORTED", "AFP · REUTERS"),
 ]
 
-MIDS = [
-    (4, "WALL STREET SLIDES", "S&P -2.2%, Nasdaq -3.2% on tariff fears.",
-     "N. AMERICA", "MARKETS", "REPORTED", "REUTERS"),
-    (5, "HUAWEI GUILTY", "Brooklyn jury convicts Huawei on 10 of 12 counts.",
-     "N. AMERICA", "LAW", "REPORTED", "REUTERS"),
-    (6, "GAZA STRIKE KILLS 11", "Hamas official, wife and 2 daughters die in Al-Shati.",
-     "M. EAST", "CONFLICT", "REPORTED", "AL JAZEERA"),
-    (7, "€570M FRAGRANCE FINES", "EU and UK fine Firmenich, Givaudan and IFF.",
-     "EUROPE", "BUSINESS", "REPORTED", "AFP"),
-    (8, "BANGLADESH WAGE +36%", "Garment wage rises to 17,000 taka after protests.",
-     "S. ASIA", "LABOUR", "REPORTED", "AFP"),
-    (9, "GIZA TANKER BLAST: 31 DEAD", "Fuel tanker explodes on Cairo highway; 24 hurt.",
-     "AFRICA", "DISASTER", "REPORTED", "FRANCE 24"),
-]
-
-# (num, one-line text, region) — the numbered list, #10-#36.
+# PUTARAN 1 (B3): kartu menengah dipindah ke daftar bernomor supaya judul lead
+# dan subjudul bisa naik ke lantai 34 px tanpa mengorbankan 36 cerita.
+# Cerita #4-#9 kini baris daftar satu baris (judul + dek singkat), nomor,
+# wilayah, dan urutan kepentingan tidak berubah.
+# (num, one-line text, region) — the numbered list, #4-#36.
 LISTED = [
+    (4, "WALL STREET SLIDES - S&P -0.3%, Nasdaq -0.6% on tariff fears",
+     "N. AMERICA"),
+    (5, "HUAWEI GUILTY - Brooklyn jury convicts on 10 of 12 counts",
+     "N. AMERICA"),
+    (6, "GAZA STRIKE KILLS 4 - Hamas official, wife, 2 daughters die",
+     "M. EAST"),
+    (7, "€570M FRAGRANCE FINES - EU and UK fine 3 firms", "EUROPE"),
+    (8, "BANGLADESH WAGE +36% - garment wage rises to 17,000 taka",
+     "S. ASIA"),
+    (9, "GIZA TANKER BLAST - 31 dead, 21 hurt on Cairo highway", "AFRICA"),
     (10, "GREECE STRIKES - 15,000 march in Athens", "EUROPE"),
     (11, "UKRAINE HITS AIR BASE - 5 Russian planes damaged", "EUROPE"),
     (12, "SOLOMONS PICK AUSTRALIA - treaty ends China pact", "OCEANIA"),
@@ -114,7 +117,7 @@ LISTED = [
 # Numbers stage: (big, label, story no.)
 NUMBERS = [
     ("14", "TRADING PARTNERS FACE NEW US TARIFFS", "#2"),
-    ("-3.2%", "NASDAQ FALLS ON WEDNESDAY", "#4"),
+    ("-0.6%", "NASDAQ FALLS ON WEDNESDAY", "#4"),
     ("31", "KILLED IN THE GIZA TANKER BLAST", "#9"),
     ("€570M", "FRAGRANCE CARTEL FINES, EU + UK", "#7"),
     ("36%", "BANGLADESH GARMENT WAGE RISE", "#8"),
@@ -270,21 +273,23 @@ def build():
         date_size -= 1
     d.text((MX, 44), "WEDNESDAY 25 NOVEMBER 2026",
            font=font(SERIF_B, date_size), fill=INK)
-    d.text((MX, 106),
-           "THE GULF ON EDGE  ·  TARIFFS UP  ·  MARKETS DOWN —",
-           font=font(SANS_B, 19), fill=RED)
-    d.text((MX, 130),
-           "AND A PAKISTANI ASTRONAUT REACHES TIANGONG",
-           font=font(SANS_B, 19), fill=RED)
+    # PUTARAN 1 (B3): subjudul naik ke lantai 34 px; teks dipersingkat supaya
+    # muat 976 px pada 34 px (diukur: baris 1 ~888 px, baris 2 ~907 px).
+    d.text((MX, 108),
+           "GULF ON EDGE · TARIFFS UP · MARKETS DOWN",
+           font=font(SANS_B, 34), fill=RED)
+    d.text((MX, 148),
+           "A PAKISTANI ASTRONAUT REACHES TIANGONG",
+           font=font(SANS_B, 34), fill=RED)
 
     # ---- Breadth strip --------------------------------------------------
-    y = 158
+    y = 194
     d.rectangle([MX, y, W - MX, y + 24], fill=NAVY)
     d.text((MX + 10, y + 4),
-           "36 STORIES  ·  9 REGIONS  ·  ALL DATED WEDNESDAY 25 NOVEMBER 2026  ·  "
+           "36 STORIES  ·  8 REGIONS  ·  ALL DATED WEDNESDAY 25 NOVEMBER 2026  ·  "
            "PRESS TIME 23:59 UTC",
            font=font(SANS_B, 14), fill=WHITE)
-    y = 186
+    y = 222
     bx = MX
     total = sum(c for _, c in REGION_COUNT)
     for name, count in REGION_COUNT:
@@ -299,7 +304,7 @@ def build():
            font=font(SANS, 11), fill=MUTED)
 
     # ---- Numbers stage (dark panel) --------------------------------------
-    y = 222
+    y = 258
     d.rectangle([MX, y, W - MX, y + 62], fill=NAVY)
     cell = CW // 6
     for i, (big, label, ref) in enumerate(NUMBERS):
@@ -314,7 +319,7 @@ def build():
                    fill=NAVY_LT)
 
     # ---- Timeline strip --------------------------------------------------
-    y = 292
+    y = 328
     d.text((MX, y), "THE DAY IN SIX BEATS",
            font=font(SANS_B, 13), fill=INK)
     d.text((W - MX - 190, y), "PRESS TIME 23:59 UTC",
@@ -330,53 +335,36 @@ def build():
         d.text((cx + 26, y + 33), t2, font=font(SANS, 10), fill=MUTED)
 
     # ---- Three leads ------------------------------------------------------
-    y = 342
+    # PUTARAN 1 (B3): kartu lead diperbesar (190 -> 240 px) dan judul naik ke
+    # 34 px (lantai acuan 300 px). Judul dibatasi 2 baris, dek maks 2 baris,
+    # chip status menempel di dasar kartu — tidak ada tumpang tindih (B2).
+    y = 372
     card_w = (CW - 22) // 3
-    card_h = 190
+    card_h = 240
     for i, (num, title, dek, region, field, status, src) in enumerate(LEADS):
         x = MX + i * (card_w + 11)
         d.rectangle([x, y, x + card_w, y + card_h], fill=CARD,
                     outline=LINE, width=1)
         draw_lead_art(img, num, x + 1, y + 1, card_w - 2, 74)
-        chip(d, x + 10, y + 84, str(num), font(SANS_B, 13), REGIONS[region])
-        d.text((x + 38, y + 86), region + "  ·  " + field,
+        chip(d, x + 10, y + 82, str(num), font(SANS_B, 13), REGIONS[region])
+        d.text((x + 38, y + 84), region + "  ·  " + field,
                font=font(SANS_B, 11), fill=MUTED)
         ty = y + 106
-        for ln in wrap(d, title, font(SANS_B, 19), card_w - 20):
-            d.text((x + 10, ty), ln, font=font(SANS_B, 19), fill=INK)
-            ty += 22
-        for ln in wrap(d, dek, font(SANS, 12), card_w - 20):
+        for ln in wrap(d, title, font(SANS_B, 34), card_w - 20)[:2]:
+            d.text((x + 10, ty), ln, font=font(SANS_B, 34), fill=INK)
+            ty += 38
+        ty += 6
+        for ln in wrap(d, dek, font(SANS, 12), card_w - 20)[:2]:
             d.text((x + 10, ty), ln, font=font(SANS, 12), fill=(50, 48, 44))
             ty += 15
-        status_chip(d, x + 10, y + card_h - 24, status, font(SANS_B, 10))
-        d.text((x + 92, y + card_h - 21), "SOURCE: " + src,
+        status_chip(d, x + 10, y + card_h - 20, status, font(SANS_B, 10))
+        d.text((x + 92, y + card_h - 17), "SOURCE: " + src,
                font=font(SANS, 10), fill=MUTED)
 
-    # ---- Six mid cards (2 rows x 3) ---------------------------------------
-    y = 540
-    mid_h = 66
-    for row in range(2):
-        for col in range(3):
-            i = row * 3 + col
-            num, title, dek, region, field, status, src = MIDS[i]
-            x = MX + col * (card_w + 11)
-            yy = y + row * (mid_h + 6)
-            d.rectangle([x, yy, x + card_w, yy + mid_h], fill=CARD,
-                        outline=LINE, width=1)
-            d.rectangle([x, yy, x + 6, yy + mid_h], fill=REGIONS[region])
-            chip(d, x + 14, yy + 8, str(num), font(SANS_B, 12), REGIONS[region])
-            d.text((x + 42, yy + 9), title, font=font(SANS_B, 14), fill=INK)
-            f_dek = font(SANS, 11)
-            dek_txt = dek
-            while (d.textlength(dek_txt, font=f_dek) > card_w - 28
-                   and len(dek_txt) > 4):
-                dek_txt = dek_txt[:-4].rstrip() + "…"
-            d.text((x + 14, yy + 30), dek_txt, font=f_dek, fill=(50, 48, 44))
-            d.text((x + 14, yy + 48), region + " · " + field + "  ·  " + status +
-                   "  ·  " + src, font=font(SANS, 10), fill=MUTED)
-
     # ---- Bottom zone: map (left) + list (right) ---------------------------
-    y0 = 686
+    # PUTARAN 1 (B3): zona bawah naik ke y=620 karena kartu menengah pindah ke
+    # daftar; daftar kini 33 baris (#4-#36) dengan pitch 10 px.
+    y0 = 620
     # Map panel
     map_x, map_w = MX, 470
     d.rectangle([map_x, y0, map_x + map_w, y0 + 176], fill=CARD,
@@ -431,7 +419,7 @@ def build():
     # Numbered list (right)
     lx = MX + 482
     lw = W - MX - lx
-    d.text((lx, y0), "ALSO ON WEDNESDAY  —  27 MORE STORIES",
+    d.text((lx, y0), "ALSO ON WEDNESDAY  —  33 MORE STORIES",
            font=font(SANS_B, 13), fill=INK)
     d.line([lx, y0 + 18, lx + lw, y0 + 18], fill=INK, width=2)
     ly = y0 + 24
@@ -440,7 +428,11 @@ def build():
         d.rectangle([lx, ly, lx + 20, ly + 13], fill=col)
         d.text((lx + 3 if num < 10 else lx + 1, ly + 1), str(num),
                font=font(SANS_B, 10), fill=WHITE)
-        d.text((lx + 25, ly + 1), text, font=font(SANS, 10), fill=INK)
+        f_list = font(SANS, 10)
+        txt = text
+        while d.textlength(txt, font=f_list) > lw - 25 - 80 and len(txt) > 4:
+            txt = txt[:-4].rstrip() + "…"
+        d.text((lx + 25, ly + 1), txt, font=f_list, fill=INK)
         d.text((lx + lw - 78, ly + 1), region, font=font(SANS_B, 9), fill=col)
         ly += 10
 
@@ -470,6 +462,7 @@ def main():
     img = build()
     path = os.path.join(out_dir, "entry.png")
     img.save(path, format="PNG", optimize=True, compress_level=9)
+    os.chmod(path, 0o644)  # PUTARAN 1 (B7): keluaran harus bermode 644, bukan 660
     print(path)
 
 
