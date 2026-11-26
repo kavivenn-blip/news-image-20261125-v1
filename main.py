@@ -306,7 +306,7 @@ def build():
         cx = MX + i * cell
         if i:
             d.line([cx, y + 8, cx, y + 54], fill=(60, 70, 95), width=1)
-        f_big = font(SANS_B, 30)
+        f_big = font(SANS_B, 34)
         d.text((cx + 8, y + 5), big, font=f_big, fill=GOLD)
         d.text((cx + cell - 26, y + 7), ref, font=font(SANS_B, 10), fill=NAVY_LT)
         for j, ln in enumerate(wrap(d, label, font(SANS, 10), cell - 16)):
